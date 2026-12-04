@@ -37,7 +37,6 @@ onMounted(async () => {
 
 async function onConnected() {
   emit('connected');
-  sendRequest();
 }
 
 async function onMessage(message: any) {

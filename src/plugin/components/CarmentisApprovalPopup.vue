@@ -47,7 +47,6 @@ onMounted(async () => {
 
 async function onConnected() {
   emit("connected")
-  sendApprovalRequest()
 }
 
 async function onMessage(message: any) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import QRCode from 'qrcode';
 import { useCarmentisSession } from '../composables/useCarmentisSession';
 import type { ConnectionStatus } from '../types';
@@ -19,6 +19,7 @@ const emit = defineEmits<{
   'connected': [];
   'disconnected': [];
   'close-requested': [];
+  'error': [error: Error];
 }>();
 
 const session = useCarmentisSession();
@@ -31,6 +32,8 @@ const statusText = computed(() => {
       return 'Waiting for connection...';
     case 'connected':
       return 'Connected';
+    case 'reconnecting':
+      return 'Connection lost, reconnecting...';
     case 'disconnected':
       return 'Disconnected';
     default:
@@ -70,50 +73,44 @@ watch(
 );
 
 const openDesk = () => {
-  const deepLink = session.getDeepLink();
-  window.location.href = deepLink;
+  window.location.href = session.getDeepLink();
 };
 
 const close = () => {
+  // Closing ends the relay session for both peers (relay-client v2).
+  void session.closeSession('user-closed');
   emit('close-requested');
   emit('update:visible', false);
 };
 
-// Track emitted states to avoid duplicate emissions
-let lastEmittedStatus: ConnectionStatus | null = null;
-let lastEmittedMessageCount = 0;
+onBeforeUnmount(() => {
+  void session.closeSession('component-unmounted');
+});
 
-// Watch connection status
-const checkConnectionStatus = () => {
-  const currentStatus = session.connectionStatus.value;
+// Emit status events on every transition
+watch(session.connectionStatus, (status: ConnectionStatus) => {
+  if (status === 'ready') {
+    emit('ready');
+  } else if (status === 'connected') {
+    emit('connected');
+  } else if (status === 'disconnected') {
+    emit('disconnected');
+  }
+});
 
-  if (currentStatus !== lastEmittedStatus) {
-    if (currentStatus === 'ready') {
-      emit('ready');
-    } else if (currentStatus === 'connected') {
-      emit('connected');
-    } else if (currentStatus === 'disconnected') {
-      emit('disconnected');
+// Emit every new message (not only the last one)
+watch(
+  () => session.messages.value.length,
+  (count, previous) => {
+    for (let i = previous ?? 0; i < count; i++) {
+      emit('message', session.messages.value[i]);
     }
-    lastEmittedStatus = currentStatus;
   }
-};
+);
 
-// Watch for messages
-const checkMessages = () => {
-  const messageCount = session.messages.value.length;
-  if (messageCount > lastEmittedMessageCount) {
-    const lastMessage = session.messages.value[messageCount - 1];
-    emit('message', lastMessage);
-    lastEmittedMessageCount = messageCount;
-  }
-};
-
-// Simple watchers
-setInterval(() => {
-  checkMessages();
-  checkConnectionStatus();
-}, 100);
+watch(session.error, (e) => {
+  if (e) emit('error', e);
+});
 
 defineExpose({
   session
@@ -164,6 +161,9 @@ defineExpose({
           </p>
           <p v-else-if="session.connectionStatus.value === 'connected'">
             Connection established. Please check Carmentis Desk to continue.
+          </p>
+          <p v-else-if="session.connectionStatus.value === 'reconnecting'">
+            Connection to the relay was lost. Trying to resume the session...
           </p>
           <p v-else-if="session.connectionStatus.value === 'disconnected'">
             Connection closed.

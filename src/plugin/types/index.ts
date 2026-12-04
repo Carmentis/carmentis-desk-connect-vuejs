@@ -1,4 +1,4 @@
-export type ConnectionStatus = 'unset' | 'ready' | 'connected' | 'disconnected';
+export type ConnectionStatus = 'unset' | 'ready' | 'connected' | 'reconnecting' | 'disconnected';
 
 export interface CarmentisPopupOptions {
   relayUrl: string;

@@ -44,7 +44,6 @@ onMounted(async () => {
 
 async function onConnected() {
   emit("connected")
-  sendAuthRequest()
 }
 
 async function onMessage(message: any) {
