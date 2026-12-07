@@ -1,3 +1,10 @@
+## [2.0.1](https://github.com/Carmentis/carmentis-desk-connect-vuejs/compare/v2.0.0...v2.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **audit:** update deps ([5185588](https://github.com/Carmentis/carmentis-desk-connect-vuejs/commit/5185588f408dd5e47046e46050d1ef032a27d9d4))
+
 # [2.0.0](https://github.com/Carmentis/carmentis-desk-connect-vuejs/compare/v1.3.0...v2.0.0) (2026-12-07)
 
 
