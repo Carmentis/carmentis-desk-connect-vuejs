@@ -1,3 +1,15 @@
+# [2.0.0](https://github.com/Carmentis/carmentis-desk-connect-vuejs/compare/v1.3.0...v2.0.0) (2026-12-07)
+
+
+### Features
+
+* update relay client to v2 and handle reconnecting sessions ([b6d8472](https://github.com/Carmentis/carmentis-desk-connect-vuejs/commit/b6d84728f0884324801f4173b8a746006a8f8148))
+
+
+### BREAKING CHANGES
+
+* the component cannot be used with previous relays.
+
 # [1.3.0](https://github.com/Carmentis/carmentis-desk-connect-vuejs/compare/v1.2.1...v1.3.0) (2026-10-22)
 
 
